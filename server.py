@@ -4,6 +4,8 @@ import os
 from hug_middleware_cors import CORSMiddleware
 from tempfile import NamedTemporaryFile
 from wand.image import Image
+import zipfile
+import tempfile
 
 class CORSMiddleware:
     def process_response(self, req, resp, resource, req_succeeded):
@@ -35,13 +37,29 @@ def ocr(body, response, language: "The language(s) to use for OCR"="eng"):
         f_in.flush()
         f_in_name = f_in.name
 
-    with NamedTemporaryFile(suffix='.png', mode='wb', delete=False) as f_out:
-        with Image(filename=f_in_name, resolution=300) as img:
-            img.format = 'png'
-            img.alpha_channel = 'remove'  # Eliminar canal alfa si está presente
-            img.save(file=f_out)
-            f_out.flush()
-            temp_file_name = f_out.name
+    # Crear carpeta temporal para almacenar las imágenes PNG
+    with tempfile.TemporaryDirectory() as temp_dir:
+        image_files = []
+
+        with Image(filename=f_in_name, resolution=300) as pdf:
+            # Iterar sobre cada página del PDF
+            for i, page in enumerate(pdf.sequence):
+                with Image(page) as img:
+                    img.format = 'png'
+                    img.alpha_channel = 'remove'  # Eliminar canal alfa si está presente
+
+                    # Generar nombre de archivo para la imagen PNG
+                    image_filename = os.path.join(temp_dir, f"page_{i + 1}.png")
+
+                    # Guardar la imagen PNG en la carpeta temporal
+                    img.save(filename=image_filename)
+                    image_files.append(image_filename)
+
+        # Crear archivo ZIP con las imágenes PNG
+        zip_filename = os.path.join(tempfile.gettempdir(), 'pdf_images.zip')
+        with zipfile.ZipFile(zip_filename, 'w') as zipf:
+            for image_file in image_files:
+                zipf.write(image_file, os.path.basename(image_file))
 
     # Establecer el tipo de contenido en la respuesta
     response.content_type = 'image/png'
@@ -49,4 +67,4 @@ def ocr(body, response, language: "The language(s) to use for OCR"="eng"):
     # Establecer el nombre del archivo en la respuesta
     response.set_header('Content-Disposition', 'attachment; filename="Imagen.png"')
 
-    return temp_file_name
+    return zip_filename

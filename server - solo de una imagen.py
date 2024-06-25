@@ -1,0 +1,52 @@
+#!/usr/bin/env python
+import hug
+import os
+from hug_middleware_cors import CORSMiddleware
+from tempfile import NamedTemporaryFile
+from wand.image import Image
+
+class CORSMiddleware:
+    def process_response(self, req, resp, resource, req_succeeded):
+        resp.set_header('Access-Control-Allow-Origin', '*')
+        resp.set_header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
+        resp.set_header('Access-Control-Allow-Headers', 'Authorization, Content-Type')
+
+api = hug.API(__name__)
+api.http.add_middleware(CORSMiddleware())
+
+@hug.get('/', output=hug.output_format.file)
+def index():
+    return open("index.htm", 'rb')  # Asegúrate de devolver los datos como bytes
+
+@hug.get('/static/{fn}', output=hug.output_format.file)
+def static(fn):
+    file_path = os.path.join('static', fn)
+    return open(file_path, 'rb')  # Asegúrate de devolver los datos como bytes
+
+@hug.post('/ocr', output=hug.output_format.file)
+def ocr(body, response, language: "The language(s) to use for OCR"="eng"):
+    if not len(body) == 1:
+        raise Exception("Need exactly one file!")
+
+    fn, content = list(body.items()).pop()
+
+    with NamedTemporaryFile(suffix='.pdf', mode="wb", delete=False) as f_in:
+        f_in.write(content)
+        f_in.flush()
+        f_in_name = f_in.name
+
+    with NamedTemporaryFile(suffix='.png', mode='wb', delete=False) as f_out:
+        with Image(filename=f_in_name, resolution=300) as img:
+            img.format = 'png'
+            img.alpha_channel = 'remove'  # Eliminar canal alfa si está presente
+            img.save(file=f_out)
+            f_out.flush()
+            temp_file_name = f_out.name
+
+    # Establecer el tipo de contenido en la respuesta
+    response.content_type = 'image/png'
+
+    # Establecer el nombre del archivo en la respuesta
+    response.set_header('Content-Disposition', 'attachment; filename="Imagen.png"')
+
+    return temp_file_name

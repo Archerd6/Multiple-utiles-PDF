@@ -43,7 +43,7 @@
 
             // Remove .pdf extension if present and add .png
             var cleanName = file.name.replace(/\.pdf$/i, '');
-            var fn = 'Imagen-' + cleanName + '.png';
+            var fn = 'Imagen-' + cleanName + '.zip';
 
             saveData(e.target.response, fn, 'image/png');
           })
