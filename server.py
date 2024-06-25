@@ -1,9 +1,9 @@
 #!/usr/bin/env python
 import hug
-from hug_middleware_cors import CORSMiddleware
-import subprocess
-from tempfile import NamedTemporaryFile
 import os
+from hug_middleware_cors import CORSMiddleware
+from tempfile import NamedTemporaryFile
+from wand.image import Image
 
 class CORSMiddleware:
     def process_response(self, req, resp, resource, req_succeeded):
@@ -30,16 +30,23 @@ def ocr(body, response, language: "The language(s) to use for OCR"="eng"):
 
     fn, content = list(body.items()).pop()
 
-    f_out = NamedTemporaryFile(suffix='.pdf', delete=False)
-
     with NamedTemporaryFile(suffix='.pdf', mode="wb", delete=False) as f_in:
         f_in.write(content)
         f_in.flush()
+        f_in_name = f_in.name
 
-        proc = subprocess.Popen(['ocrmypdf', '--force-ocr', '-l', language, f_in.name, f_out.name])
+    with NamedTemporaryFile(suffix='.png', mode='wb', delete=False) as f_out:
+        with Image(filename=f_in_name, resolution=300) as img:
+            img.format = 'png'
+            img.alpha_channel = 'remove'  # Eliminar canal alfa si está presente
+            img.save(file=f_out)
+            f_out.flush()
+            temp_file_name = f_out.name
 
-        code = proc.wait()
+    # Establecer el tipo de contenido en la respuesta
+    response.content_type = 'image/png'
 
-        response.set_header('X-OCR-Exit-Code', str(code))
+    # Establecer el nombre del archivo en la respuesta
+    response.set_header('Content-Disposition', 'attachment; filename="Imagen.png"')
 
-        return f_out.name
+    return temp_file_name

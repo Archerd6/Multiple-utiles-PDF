@@ -7,4 +7,4 @@ pyparsing==2.4.7
 python-mimeparse==1.6.0
 requests==2.27.1
 six==1.16.0
-ocrmypdf==16.4.0
+Wand
