@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Images to PDF Converter</title>
+    <style>
+        body {
+            font: 12px sans-serif;
+            color: #000;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        form {
+            margin-top: 20px;
+        }
+        .dropzone {
+            border: 2px dashed #007BFF;
+            border-radius: 5px;
+            background: #f9f9f9;
+            padding: 30px;
+            text-align: center;
+            font-size: 16px;
+            color: #999;
+            cursor: pointer;
+        }
+        .dropzone.dragover {
+            border-color: #0056b3;
+            background: #e9e9e9;
+        }
+    </style>
+</head>
+<body>
+    <h1>Convert Images to PDF</h1>
+    <form id="imageToPdfForm" action="/convert_images_to_pdf" method="post" enctype="multipart/form-data">
+        <div id="dropzone" class="dropzone">
+            Drag and drop files here or click to select files
+            <input type="file" id="fileInput" name="files" accept="image/*" multiple required style="display: none;">
+        </div>
+        <button type="submit">Convert</button>
+    </form>
+
+    <script>
+        var dropzone = document.getElementById('dropzone');
+        var fileInput = document.getElementById('fileInput');
+
+        dropzone.addEventListener('click', function() {
+            fileInput.click();
+        });
+
+        fileInput.addEventListener('change', function() {
+            // Optional: Display the selected files
+            var files = fileInput.files;
+            dropzone.textContent = files.length + " file(s) selected";
+        });
+
+        dropzone.addEventListener('dragover', function(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            dropzone.classList.add('dragover');
+        });
+
+        dropzone.addEventListener('dragleave', function(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            dropzone.classList.remove('dragover');
+        });
+
+        dropzone.addEventListener('drop', function(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            dropzone.classList.remove('dragover');
+            var files = event.dataTransfer.files;
+            fileInput.files = files;  // Set the files to the file input
+            dropzone.textContent = files.length + " file(s) selected";
+        });
+
+        document.getElementById('imageToPdfForm').addEventListener('submit', function(event) {
+            event.preventDefault();  // Previene el envío del formulario por defecto
+            var formData = new FormData();
+            var files = fileInput.files;
+
+            for (var i = 0; i < files.length; i++) {
+                formData.append('files', files[i]);
+            }
+
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', '/convert_images_to_pdf', true);
+            xhr.responseType = 'blob';
+
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    var blob = xhr.response;
+                    var link = document.createElement('a');
+                    link.href = window.URL.createObjectURL(blob);
+                    link.download = 'converted_images.pdf';
+                    link.click();
+                }
+            };
+
+            xhr.send(formData);
+        });
+    </script>
+</body>
+</html>

@@ -40,16 +40,11 @@
       Dropzone.options.dzOCR = {
         init: function() {
           this.on('success', function(file, response, e) {
-
-            // Remove .pdf extension if present and add .png
-            var cleanName = file.name.replace(/\.pdf$/i, '');
-            var fn = 'Imagen-' + cleanName + '.zip';
-
-            saveData(e.target.response, fn, 'image/png');
+            var fn = 'ocr-' + file.name;
+            saveData(e.target.response, fn, 'application/pdf');
           })
         }
       };
     </script>
   </body>
-  <!-- vim: set et sw=2 ts=2: -->
 </html>

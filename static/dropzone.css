@@ -376,6 +376,15 @@
       background: linear-gradient(to bottom, #be2626, #a92222);
       padding: 0.5em 1.2em;
       color: white; }
+
+      .dropzone {
+        border: 2px dashed #007bff;
+        border-radius: 5px;
+        background-color: #f0f0f0;
+        margin: 20px auto;
+        padding: 20px;
+        text-align: center;
+    }
       .dropzone .dz-preview .dz-error-message:after {
         content: '';
         position: absolute;

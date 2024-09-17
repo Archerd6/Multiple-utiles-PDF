@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>First PDF page to PNG</title>
+    <script src="static/dropzone.js"></script>
+    <link rel="stylesheet" href="static/dropzone.css">
+    <style>
+        body {
+            font: 12px sans-serif;
+            color: #000;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Convert first page PDF to PNG</h1>
+    <form action="/ocr2" class="dropzone" id="dzOCR" enctype="multipart/form-data">
+        <label for="page">Página del PDF:</label>
+        <input type="number" id="page" name="page" min="1" value="1">
+    </form>
+    <script>
+        var saveData = (function () {
+            var a = document.createElement("a");
+            document.body.appendChild(a);
+            a.style = "display: none";
+            return function (data, fileName, mimeType) {
+                var blob = new Blob([data], {type: mimeType}),
+                    url = window.URL.createObjectURL(blob);
+                a.href = url;
+                a.download = fileName;
+                a.click();
+                window.URL.revokeObjectURL(url);
+            };
+        }());
+
+        Dropzone.options.dzOCR = {
+            init: function() {
+                this.on('success', function(file, response, e) {
+                    var page = document.getElementById('page').value; // Obtener el número de página seleccionado
+                    var cleanName = file.name.replace(/\.pdf$/i, ''); // Remove .pdf extension if present and add .png
+                    var fn = 'Imagen-' + cleanName +'page'+page+ '.png';
+                    saveData(e.target.response, fn, 'image/png');
+                });
+            }
+        };
+    </script>
+</body>
+</html>

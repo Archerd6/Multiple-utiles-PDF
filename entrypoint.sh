@@ -7,5 +7,5 @@ source "activate"
 cd ..
 cd ..
 echo "Starting the application..."
-exec hug -f server.py
+exec flask run --host=0.0.0.0
 # while true; do sleep 3600; done
