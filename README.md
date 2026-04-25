@@ -1,4 +1,4 @@
-# OCRmyPDF-web [Upgraded to ocrmypdf==16.4.0]
+# Multiple utiles PDF
 
 A simple web service that adds a simple REST API and lightweight web frontend. Simply drag a PDF file into the browser window and get a file download
 
@@ -16,4 +16,4 @@ docker run -p 8080:8000 ocrmypdfweb
 ```
 
 ## License
-OCRmyPDF-web, like the main project, is licensed under the GNU GPL v3.
+`Multiple utiles PDF`, al igual que el proyecto [`OCRmyPDF-web`](https://github.com/sseemayer/OCRmyPDF-web) y el proyecto principal [`OCRmyPDF`](https://github.com/ocrmypdf/OCRmyPDF), está licenciado bajo la Mozilla Public License 2.0 (MPL-2.0).
